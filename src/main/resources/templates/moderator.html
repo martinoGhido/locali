@@ -1,0 +1,29 @@
+{#include layout}
+{#title}Pannello moderatori{/title}
+<h1>Pannello moderatori</h1>
+<p class="muted">I moderatori possono modificare tutti i locali, eliminare le recensioni e promuovere altri utenti.</p>
+{#if promoted}<p class="alert alert-ok" role="status">Utente promosso a moderatore.</p>{/if}
+
+<table class="table">
+    <caption class="sr-only">Utenti registrati</caption>
+    <thead>
+    <tr><th scope="col">Utente</th><th scope="col">Ruolo</th><th scope="col"><span class="sr-only">Azioni</span></th></tr>
+    </thead>
+    <tbody>
+    {#for user in users}
+    <tr>
+        <th scope="row">{user.username}</th>
+        <td>{#if user.moderator}<span class="tag tag-strong">Moderatore</span>{#else}Utente{/if}</td>
+        <td>
+            {#if !user.moderator}
+            <form method="post" action="/moderator/users/{user.id}/promote" class="inline">
+                {#csrf /}
+                <button type="submit" class="btn btn-small">Promuovi a moderatore</button>
+            </form>
+            {/if}
+        </td>
+    </tr>
+    {/for}
+    </tbody>
+</table>
+{/include}

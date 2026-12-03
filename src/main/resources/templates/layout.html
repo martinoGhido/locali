@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{#insert title}Locali{/} · Locali</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<header class="topbar">
+    <div class="wrap topbar-inner">
+        <a class="logo" href="/"><span aria-hidden="true">🍽</span> Locali</a>
+        <nav aria-label="Menu principale">
+            {#if inject:currentUser.loggedIn}
+                <a href="/venues/new">Aggiungi locale</a>
+                {#if inject:currentUser.moderator}<a href="/moderator">Moderatori</a>{/if}
+                <span class="whoami">Ciao, <strong>{inject:currentUser.username}</strong></span>
+                {! Le pagine d'errore possono essere mostrate prima che il filtro CSRF abbia creato il token !}
+                {#if !minimal??}
+                <form method="post" action="/logout" class="inline">
+                    {#csrf /}
+                    <button type="submit" class="link-button">Esci</button>
+                </form>
+                {/if}
+            {#else}
+                <a href="/login">Accedi</a>
+                <a class="btn btn-small" href="/register">Registrati</a>
+            {/if}
+        </nav>
+    </div>
+</header>
+<main id="contenuto" class="wrap">
+    {#insert}{/}
+</main>
+<footer class="wrap footer">
+    Locali · progetto Quarkus · <a href="/api/venues">API JSON</a>
+</footer>
+</body>
+</html>

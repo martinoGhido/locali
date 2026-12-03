@@ -1,0 +1,17 @@
+{#include layout}
+{#title}Accedi{/title}
+<form method="post" action="/j_security_check" class="panel form narrow">
+    <h1>Accedi</h1>
+    {#if registered}<p class="alert alert-ok" role="status">Registrazione completata: ora puoi accedere.</p>{/if}
+    {#if error}<p class="alert alert-error" role="alert">Username o password non corretti.</p>{/if}
+
+    <label for="j_username">Username</label>
+    <input id="j_username" name="j_username" autocomplete="username" required autofocus>
+
+    <label for="j_password">Password</label>
+    <input id="j_password" name="j_password" type="password" autocomplete="current-password" required>
+
+    <button type="submit" class="btn">Accedi</button>
+    <p class="muted small">Non hai un account? <a href="/register">Registrati</a></p>
+</form>
+{/include}

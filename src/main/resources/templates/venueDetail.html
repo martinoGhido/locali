@@ -1,0 +1,89 @@
+{#include layout}
+{#title}{venue.name}{/title}
+<p><a href="/">← Tutti i locali</a></p>
+
+<article class="venue">
+    <header class="venue-header">
+        <div>
+            <h1>{venue.name}</h1>
+            <p class="muted">{venue.city}{#if venue.address} · {venue.address}{/if}</p>
+            {#if !venue.categories.isEmpty}
+            <p class="tags">{#for c in venue.categories}<span class="tag">{c}</span>{/for}</p>
+            {/if}
+        </div>
+        <div class="venue-score">
+            {#if rating.hasReviews}
+                <span class="score">{rating.formatted}</span>
+                <span class="stars" aria-hidden="true">{rating.stars}</span>
+                <span class="sr-only">su 5,</span>
+                <span class="muted">{rating.count} {#if rating.count == 1}recensione{#else}recensioni{/if}</span>
+            {#else}
+                <span class="muted">Ancora nessuna recensione</span>
+            {/if}
+        </div>
+    </header>
+
+    {#if !venue.photos.isEmpty}
+    <div class="gallery">
+        {#for photo in venue.photos}
+        <img src="{photo}" alt="Foto {photo_count} di {venue.name}" loading="lazy">
+        {/for}
+    </div>
+    {/if}
+
+    <p class="muted small">
+        Aggiunto da <strong>{venue.creator.username}</strong>
+        {#if canEdit} · <a href="/venues/{venue.id}/edit">Modifica locale</a>{/if}
+    </p>
+</article>
+
+<section class="reviews" aria-labelledby="titolo-recensioni">
+    <h2 id="titolo-recensioni">Recensioni</h2>
+
+    {#if inject:currentUser.loggedIn}
+    <form method="post" action="/venues/{venue.id}/reviews" class="panel form">
+        {#csrf /}
+        <h3>Lascia una recensione</h3>
+        {#if error}<p class="alert alert-error" role="alert">{error}</p>{/if}
+        <label for="rating">Voto</label>
+        <select id="rating" name="rating" required>
+            <option value="">Scegli un voto</option>
+            <option value="5">★★★★★ Eccellente</option>
+            <option value="4">★★★★☆ Molto buono</option>
+            <option value="3">★★★☆☆ Nella media</option>
+            <option value="2">★★☆☆☆ Deludente</option>
+            <option value="1">★☆☆☆☆ Da evitare</option>
+        </select>
+        <label for="text">Commento <span class="muted">(facoltativo)</span></label>
+        <textarea id="text" name="text" rows="4" maxlength="2000"></textarea>
+        <button type="submit" class="btn">Pubblica</button>
+    </form>
+    {#else}
+    <p class="panel"><a href="/login">Accedi</a> o <a href="/register">registrati</a> per lasciare una recensione.</p>
+    {/if}
+
+    {#if reviews.isEmpty}
+    <p class="muted">Nessuno ha ancora recensito questo locale.</p>
+    {#else}
+    <ul class="review-list">
+        {#for review in reviews}
+        <li class="review">
+            <div class="review-head">
+                <span class="stars" aria-hidden="true">{review.stars}</span>
+                <span class="sr-only">Voto {review.rating} su 5</span>
+                <strong>{review.author.username}</strong>
+                <span class="muted small">{review.createdAt.formatted}</span>
+            </div>
+            {#if review.text}<p>{review.text}</p>{/if}
+            {#if inject:currentUser.moderator}
+            <form method="post" action="/venues/{venue.id}/reviews/{review.id}/delete" class="inline">
+                {#csrf /}
+                <button type="submit" class="link-button danger">Elimina recensione</button>
+            </form>
+            {/if}
+        </li>
+        {/for}
+    </ul>
+    {/if}
+</section>
+{/include}

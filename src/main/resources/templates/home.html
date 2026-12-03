@@ -1,0 +1,55 @@
+{#include layout}
+{#title}Trova un locale{/title}
+<section class="hero">
+    <h1>Trova un locale</h1>
+    <p class="muted">Ristoranti, bar e osterie recensiti dalla community.</p>
+    <form method="get" action="/" role="search" class="search">
+        <label for="city" class="sr-only">Città</label>
+        <input id="city" name="city" type="search" value="{city}" placeholder="Cerca per città, es. Milano">
+        <button type="submit" class="btn">Cerca</button>
+    </form>
+</section>
+
+{#if city}
+<p class="results-info">
+    {venues.size} {#if venues.size == 1}locale trovato{#else}locali trovati{/if} per «{city}» · <a href="/">mostra tutti</a>
+</p>
+{/if}
+
+{#if venues.isEmpty}
+<div class="empty">
+    <p>Nessun locale trovato.</p>
+    {#if inject:currentUser.loggedIn}<a class="btn" href="/venues/new">Aggiungine uno</a>{/if}
+</div>
+{#else}
+<ul class="grid">
+    {#for card in venues}
+    <li class="card">
+        <a href="/venues/{card.venue.id}">
+            {#if card.venue.photos.isEmpty}
+                <div class="card-img placeholder" aria-hidden="true"><span>{card.venue.name.substring(0, 1)}</span></div>
+            {#else}
+                <img class="card-img" src="{card.venue.photos.get(0)}" alt="" loading="lazy">
+            {/if}
+            <div class="card-body">
+                <h2>{card.venue.name}</h2>
+                <p class="muted">{card.venue.city}{#if card.venue.address} · {card.venue.address}{/if}</p>
+                {#if card.rating.hasReviews}
+                <p class="rating">
+                    <span class="stars" aria-hidden="true">{card.rating.stars}</span>
+                    {card.rating.formatted}<span class="sr-only"> su 5</span>
+                    <span class="muted">({card.rating.count} {#if card.rating.count == 1}recensione{#else}recensioni{/if})</span>
+                </p>
+                {#else}
+                <p class="muted">Ancora nessuna recensione</p>
+                {/if}
+                {#if !card.venue.categories.isEmpty}
+                <p class="tags">{#for c in card.venue.categories}<span class="tag">{c}</span>{/for}</p>
+                {/if}
+            </div>
+        </a>
+    </li>
+    {/for}
+</ul>
+{/if}
+{/include}

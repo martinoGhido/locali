@@ -1,0 +1,29 @@
+{#include layout}
+{#title}{#if venueId}Modifica locale{#else}Nuovo locale{/if}{/title}
+<p><a href="{#if venueId}/venues/{venueId}{#else}/{/if}">← Indietro</a></p>
+
+<form method="post" action="{#if venueId}/venues/{venueId}/edit{#else}/venues/new{/if}" class="panel form narrow">
+    {#csrf /}
+    <h1>{#if venueId}Modifica locale{#else}Aggiungi un locale{/if}</h1>
+    {#if error}<p class="alert alert-error" role="alert">{error}</p>{/if}
+
+    <label for="name">Nome *</label>
+    <input id="name" name="name" value="{form.name.or('')}" required maxlength="100">
+
+    <label for="city">Città *</label>
+    <input id="city" name="city" value="{form.city.or('')}" required maxlength="100">
+
+    <label for="address">Indirizzo</label>
+    <input id="address" name="address" value="{form.address.or('')}" maxlength="200">
+
+    <label for="categories">Categorie</label>
+    <input id="categories" name="categories" value="{form.categories.or('')}" aria-describedby="aiuto-categorie">
+    <p id="aiuto-categorie" class="hint">Separate da virgole, ad esempio: pizzeria, senza glutine</p>
+
+    <label for="photos">Foto</label>
+    <textarea id="photos" name="photos" rows="3" aria-describedby="aiuto-foto">{form.photos.or('')}</textarea>
+    <p id="aiuto-foto" class="hint">Indirizzi di immagini online (https://…), uno per riga. Massimo 6.</p>
+
+    <button type="submit" class="btn">{#if venueId}Salva modifiche{#else}Aggiungi locale{/if}</button>
+</form>
+{/include}
